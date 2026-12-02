@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<title>Student Information Portal | NRI Institute of Technology</title>
+<style>
+  /* ---------- Reset and base ---------- */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: "Segoe UI", Tahoma, Verdana, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #1f2a44;
+    background-color: #f6f3ec;
+  }
+
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; line-height: 1.25; }
+
+  a { color: inherit; text-decoration: none; }
+
+  ul { list-style: none; }
+
+  /* ---------- Sidebar (positioning) ---------- */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 250px;
+    height: 100vh;
+    background-color: #14213d;
+    color: #e9e4d6;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    z-index: 10;
+  }
+
+  .brand {
+    padding: 26px 22px 22px;
+    border-bottom: 1px solid #2a3a5e;
+  }
+
+  .brand .crest {
+    width: 46px;
+    height: 46px;
+    border: 2px solid #e0a526;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, serif;
+    font-weight: bold;
+    font-size: 16px;
+    color: #e0a526;
+    margin-bottom: 12px;
+  }
+
+  .brand h1 { font-size: 18px; color: #ffffff; }
+
+  .brand p {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #9aa6c2;
+    margin-top: 4px;
+  }
+
+  .nav { padding: 18px 12px; flex: 1; }
+
+  .nav .nav-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #7f8cab;
+    padding: 0 12px 8px;
+  }
+
+  .nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    margin-bottom: 4px;
+    border-radius: 6px;
+    border-left: 3px solid transparent;
+    color: #cdd3e3;
+    white-space: nowrap;
+  }
+
+  .nav a span.num {
+    font-family: Georgia, serif;
+    font-size: 12px;
+    color: #7f8cab;
+    width: 20px;
+  }
+
+  .nav a:hover { background-color: #1e2f55; color: #ffffff; }
+
+  .sidebar-user {
+    padding: 16px 22px;
+    border-top: 1px solid #2a3a5e;
+    font-size: 13px;
+    color: #9aa6c2;
+  }
+
+  .sidebar-user strong { display: block; color: #ffffff; font-size: 14px; }
+
+  /* ---------- Main area ---------- */
+  .main {
+    margin-left: 250px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background-color: #ffffff;
+    border-bottom: 1px solid #e0dacb;
+    padding: 14px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .topbar .term { font-size: 13px; color: #6b7590; }
+
+  .topbar .who { display: flex; align-items: center; gap: 12px; text-align: right; }
+
+  .topbar .who small { display: block; color: #6b7590; font-size: 12px; }
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #e0a526;
+    color: #14213d;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .content { padding: 32px; flex: 1; }
+
+  /* ---------- Page switching without JavaScript ---------- */
+  .page { display: none; scroll-margin-top: 90px; }
+  .page:target { display: block; }
+  #dashboard { display: block; }
+  .page:target ~ #dashboard { display: none; }
+
+  /* Highlight the current link in the sidebar */
+  body:not(:has(.page:target)) .nav a[href="#dashboard"],
+  body:has(#dashboard:target) .nav a[href="#dashboard"],
+  body:has(#profile:target) .nav a[href="#profile"],
+  body:has(#timetable:target) .nav a[href="#timetable"],
+  body:has(#attendance:target) .nav a[href="#attendance"],
+  body:has(#results:target) .nav a[href="#results"],
+  body:has(#announcements:target) .nav a[href="#announcements"] {
+    background-color: #1e2f55;
+    border-left-color: #e0a526;
+    color: #ffffff;
+  }
+
+  /* ---------- Shared pieces ---------- */
+  .page-head { margin-bottom: 24px; }
+
+  .page-head .eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #b07d10;
+  }
+
+  .page-head h2 { font-size: 28px; color: #14213d; margin-top: 4px; }
+
+  .page-head p { color: #6b7590; margin-top: 6px; max-width: 640px; }
+
+  .card {
+    background-color: #ffffff;
+    border: 1px solid #e0dacb;
+    border-radius: 8px;
+    padding: 22px;
+  }
+
+  .card h3 {
+    font-size: 17px;
+    color: #14213d;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid #f0ebde;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .badge.good { background-color: #dff1e3; color: #1d6b34; }
+  .badge.warn { background-color: #fdeccc; color: #8a5a00; }
+  .badge.low  { background-color: #f9dcd8; color: #9b2c1f; }
+  .badge.info { background-color: #dfe7f7; color: #24427f; }
+
+  /* ---------- Dashboard ---------- */
+  .welcome {
+    background-color: #14213d;
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    border-left: 6px solid #e0a526;
+    margin-bottom: 24px;
+  }
+
+  .welcome h2 { font-size: 26px; }
+
+  .welcome p { color: #c3cbe0; margin-top: 6px; }
+
+  .welcome .next {
+    border: 1px solid #3a4c78;
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #c3cbe0;
+  }
+
+  .welcome .next strong { display: block; color: #e0a526; font-size: 15px; }
+
+  /* Grid for the summary numbers */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat {
+    background-color: #ffffff;
+    border: 1px solid #e0dacb;
+    border-top: 3px solid #e0a526;
+    border-radius: 8px;
+    padding: 18px;
+  }
+
+  .stat .label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #6b7590;
+  }
+
+  .stat .value {
+    font-family: Georgia, serif;
+    font-size: 30px;
+    color: #14213d;
+    margin: 4px 0;
+  }
+
+  .stat .note { font-size: 13px; color: #6b7590; }
+
+  /* Grid for the two dashboard columns */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 16px;
+  }
+
+  .info-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px dashed #e0dacb;
+  }
+
+  .info-list li:last-child { border-bottom: none; }
+
+  .info-list span { color: #6b7590; }
+
+  .info-list strong { text-align: right; }
+
+  /* Announcements */
+  .notice-list { max-height: 320px; overflow-y: auto; padding-right: 6px; }
+
+  .notice-list.full { max-height: none; overflow: visible; }
+
+  .notice {
+    display: flex;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f0ebde;
+  }
+
+  .notice:last-child { border-bottom: none; }
+
+  .notice .date {
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    border: 1px solid #e0dacb;
+    border-radius: 6px;
+    background-color: #faf8f2;
+    text-align: center;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #6b7590;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .notice .date b {
+    font-family: Georgia, serif;
+    font-size: 20px;
+    color: #14213d;
+    line-height: 1;
+  }
+
+  .notice h4 { font-size: 15px; color: #14213d; }
+
+  .notice p { font-size: 14px; color: #55607a; margin-top: 2px; }
+
+  /* ---------- Profile ---------- */
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .profile-card { text-align: center; }
+
+  .profile-card .photo {
+    width: 110px;
+    height: 110px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    border: 4px solid #e0a526;
+    background-color: #14213d;
+    color: #ffffff;
+    font-family: Georgia, serif;
+    font-size: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .profile-card h3 { border: none; padding: 0; margin: 0; font-size: 21px; }
+
+  .profile-card .roll { color: #6b7590; margin: 4px 0 12px; }
+
+  .details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .field {
+    border-left: 3px solid #e0a526;
+    background-color: #faf8f2;
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .field span {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #6b7590;
+  }
+
+  .field strong { font-size: 15px; overflow-wrap: anywhere; }
+
+  .stack > * + * { margin-top: 16px; }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { overflow-x: auto; border: 1px solid #e0dacb; border-radius: 8px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+    min-width: 640px;
+  }
+
+  th, td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid #ece6d8;
+  }
+
+  thead th {
+    background-color: #14213d;
+    color: #ffffff;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  tbody tr:nth-child(even) { background-color: #faf8f2; }
+
+  tbody tr:hover { background-color: #f3eddc; }
+
+  tfoot td {
+    background-color: #f0ebde;
+    font-weight: bold;
+    border-bottom: none;
+  }
+
+  td.num, th.num { text-align: right; }
+
+  /* Timetable */
+  .timetable { min-width: 860px; }
+
+  .timetable th, .timetable td {
+    text-align: center;
+    border-right: 1px solid #ece6d8;
+    vertical-align: middle;
+  }
+
+  .timetable tbody th {
+    background-color: #f0ebde;
+    color: #14213d;
+    text-align: left;
+    font-family: Georgia, serif;
+  }
+
+  .timetable td strong { display: block; color: #14213d; }
+
+  .timetable td small { color: #6b7590; }
+
+  .timetable td.lab { background-color: #e6edf9; }
+
+  .timetable td.break {
+    background-color: #fdf3d9;
+    color: #8a5a00;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .timetable td.free { color: #a9a290; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; font-size: 13px; color: #55607a; }
+
+  .legend i {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 1px solid #d5cdb8;
+    border-radius: 3px;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+
+  .legend i.l-lab { background-color: #e6edf9; }
+  .legend i.l-break { background-color: #fdf3d9; }
+  .legend i.l-class { background-color: #ffffff; }
+
+  /* Attendance bars */
+  .bar {
+    width: 140px;
+    height: 8px;
+    background-color: #ece6d8;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .bar span { display: block; height: 100%; background-color: #2f8f4e; }
+  .bar span.mid { background-color: #e0a526; }
+  .bar span.low { background-color: #c8432f; }
+
+  .w-95 { width: 95%; }
+  .w-93 { width: 93%; }
+  .w-92 { width: 92%; }
+  .w-85 { width: 85%; }
+  .w-82 { width: 82%; }
+  .w-74 { width: 74%; }
+
+  .note-box {
+    margin-top: 16px;
+    padding: 14px 18px;
+    border: 1px solid #f1d28a;
+    border-left: 4px solid #e0a526;
+    background-color: #fdf6e3;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+
+  /* Results */
+  .result-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .grade-scale { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; font-size: 13px; }
+
+  .grade-scale li {
+    border: 1px solid #e0dacb;
+    background-color: #ffffff;
+    border-radius: 14px;
+    padding: 3px 12px;
+  }
+
+  /* ---------- Footer ---------- */
+  .footer {
+    background-color: #14213d;
+    color: #c3cbe0;
+    padding: 26px 32px 18px;
+    font-size: 14px;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 24px;
+  }
+
+  .footer h4 {
+    font-family: Georgia, serif;
+    color: #ffffff;
+    font-size: 15px;
+    margin-bottom: 8px;
+  }
+
+  .footer a:hover { color: #e0a526; }
+
+  .footer .copy {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid #2a3a5e;
+    font-size: 12px;
+    color: #8f9bb8;
+    text-align: center;
+  }
+
+  /* ---------- Media queries ---------- */
+  @media (max-width: 1000px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .dash-grid, .profile-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 760px) {
+    .sidebar {
+      position: sticky;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+    }
+
+    .brand .crest { width: 38px; height: 38px; margin-bottom: 0; font-size: 13px; }
+
+    .brand p { margin-top: 0; }
+
+    .nav {
+      display: flex;
+      gap: 4px;
+      padding: 8px 12px;
+      overflow-x: auto;
+    }
+
+    .nav .nav-label, .sidebar-user { display: none; }
+
+    .nav a { margin-bottom: 0; border-left: none; border-bottom: 3px solid transparent; padding: 8px 12px; }
+
+    body:not(:has(.page:target)) .nav a[href="#dashboard"],
+    body:has(.page:target) .nav a { border-left: none; }
+
+    body:not(:has(.page:target)) .nav a[href="#dashboard"],
+    body:has(#dashboard:target) .nav a[href="#dashboard"],
+    body:has(#profile:target) .nav a[href="#profile"],
+    body:has(#timetable:target) .nav a[href="#timetable"],
+    body:has(#attendance:target) .nav a[href="#attendance"],
+    body:has(#results:target) .nav a[href="#results"],
+    body:has(#announcements:target) .nav a[href="#announcements"] {
+      border-bottom-color: #e0a526;
+    }
+
+    .main { margin-left: 0; }
+
+    .topbar { position: static; padding: 12px 16px; }
+
+    .topbar .term { display: none; }
+
+    .topbar .who { text-align: left; flex-direction: row-reverse; }
+
+    .content { padding: 20px 16px; }
+
+    .page { scroll-margin-top: 130px; }
+
+    .page-head h2 { font-size: 23px; }
+
+    .welcome { padding: 20px; }
+
+    .welcome h2 { font-size: 21px; }
+
+    .details, .result-summary, .footer-grid { grid-template-columns: 1fr; }
+
+    .footer { padding: 22px 16px 16px; }
+  }
+
+  @media (max-width: 440px) {
+    .stats { grid-template-columns: 1fr; }
+    .info-list li { flex-direction: column; gap: 0; }
+    .info-list strong { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR NAVIGATION ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="crest">NRI</div>
+      <div>
+        <h1>NRI Institute</h1>
+        <p>Student Portal</p>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <p class="nav-label">Menu</p>
+      <a href="#dashboard"><span class="num">01</span> Dashboard</a>
+      <a href="#profile"><span class="num">02</span> Profile</a>
+      <a href="#timetable"><span class="num">03</span> Timetable</a>
+      <a href="#attendance"><span class="num">04</span> Attendance</a>
+      <a href="#results"><span class="num">05</span> Results</a>
+      <a href="#announcements"><span class="num">06</span> Announcements</a>
+    </nav>
+
+    <div class="sidebar-user">
+      <strong>Thanuj</strong>
+      Roll No. 26000175
+    </div>
+  </aside>
+
+  <!-- ================= MAIN AREA ================= -->
+  <div class="main">
+
+    <header class="topbar">
+      <p class="term">Academic Year 2026&ndash;30 &middot; Semester 1 (Odd)</p>
+      <div class="who">
+        <div>
+          <strong>Thanuj</strong>
+          <small>B.Tech CSE &middot; 1st Year</small>
+        </div>
+        <div class="avatar">AM</div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ============ PROFILE PAGE ============ -->
+      <section class="page" id="profile">
+        <div class="page-head">
+          <p class="eyebrow">Page 02</p>
+          <h2>Student Profile</h2>
+          <p>Personal and academic details as recorded with the college office.</p>
+        </div>
+
+        <div class="profile-grid">
+          <div class="card profile-card">
+            <div class="photo">AM</div>
+            <h3>Thanuj</h3>
+            <p class="roll">Roll No. 26000175</p>
+            <span class="badge good">Active Student</span>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <h3>Academic Details</h3>
+              <div class="details">
+                <div class="field"><span>Full Name</span><strong>Thanuj</strong></div>
+                <div class="field"><span>Roll Number</span><strong>26000175</strong></div>
+                <div class="field"><span>Department</span><strong>Computer Science &amp; Engineering</strong></div>
+                <div class="field"><span>Year</span><strong>1st Year</strong></div>
+                <div class="field"><span>Programme</span><strong>B.Tech (4 Years)</strong></div>
+                <div class="field"><span>Semester</span><strong>Semester 1</strong></div>
+                <div class="field"><span>Section</span><strong>CSE &ndash; B</strong></div>
+                <div class="field"><span>Faculty Advisor</span><strong>Dr. Krishna</strong></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Personal Details</h3>
+              <div class="details">
+                <div class="field"><span>Date of Birth</span><strong>18 May 2008</strong></div>
+                <div class="field"><span>Blood Group</span><strong>O+</strong></div>
+                <div class="field"><span>Email</span><strong>Thanuj.menon@northfield.edu</strong></div>
+                <div class="field"><span>Phone</span><strong>+91 90000 12345</strong></div>
+                <div class="field"><span>Guardian</span><strong>Mr. Suresh</strong></div>
+                
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TIMETABLE PAGE ============ -->
+      <section class="page" id="timetable">
+        <div class="page-head">
+          <p class="eyebrow">Page 03</p>
+          <h2>Weekly Timetable</h2>
+          <p>Class schedule for CSE &ndash; B, Semester 1. Scroll sideways on small screens.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="timetable">
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>9:00 &ndash; 10:00</th>
+                <th>10:00 &ndash; 11:00</th>
+                <th>11:15 &ndash; 12:15</th>
+                <th>12:15 &ndash; 1:15</th>
+                <th>1:15 &ndash; 2:00</th>
+                <th>2:00 &ndash; 3:00</th>
+                <th>3:00 &ndash; 4:00</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Monday</th>
+                <td><strong>Machine Learning</strong><small>Room 301</small></td>
+                <td><strong>Compiler Design</strong><small>Room 301</small></td>
+                <td><strong>Software Engg.</strong><small>Room 204</small></td>
+                <td><strong>Cloud Computing</strong><small>Room 204</small></td>
+                <td class="break">Lunch</td>
+                <td class="lab" colspan="2"><strong>Machine Learning Lab</strong><small>Lab 2</small></td>
+              </tr>
+              <tr>
+                <th>Tuesday</th>
+                <td><strong>Web Technologies</strong><small>Room 302</small></td>
+                <td><strong>Machine Learning</strong><small>Room 301</small></td>
+                <td><strong>Compiler Design</strong><small>Room 301</small></td>
+                <td class="free">Free</td>
+                <td class="break">Lunch</td>
+                <td><strong>Software Engg.</strong><small>Room 204</small></td>
+                <td><strong>Cloud Computing</strong><small>Room 204</small></td>
+              </tr>
+              <tr>
+                <th>Wednesday</th>
+                <td><strong>Compiler Design</strong><small>Room 301</small></td>
+                <td><strong>Cloud Computing</strong><small>Room 204</small></td>
+                <td><strong>Web Technologies</strong><small>Room 302</small></td>
+                <td><strong>Machine Learning</strong><small>Room 301</small></td>
+                <td class="break">Lunch</td>
+                <td class="free">Library</td>
+                <td class="free">Sports</td>
+              </tr>
+              <tr>
+                <th>Thursday</th>
+                <td><strong>Software Engg.</strong><small>Room 204</small></td>
+                <td><strong>Web Technologies</strong><small>Room 302</small></td>
+                <td><strong>Machine Learning</strong><small>Room 301</small></td>
+                <td><strong>Compiler Design</strong><small>Room 301</small></td>
+                <td class="break">Lunch</td>
+                <td class="lab" colspan="2"><strong>Web Technologies Lab</strong><small>Lab 4</small></td>
+              </tr>
+              <tr>
+                <th>Friday</th>
+                <td><strong>Cloud Computing</strong><small>Room 204</small></td>
+                <td><strong>Software Engg.</strong><small>Room 204</small></td>
+                <td><strong>Web Technologies</strong><small>Room 302</small></td>
+                <td class="free">Free</td>
+                <td class="break">Lunch</td>
+                <td><strong>Seminar</strong><small>Seminar Hall</small></td>
+                <td><strong>Mentor Meeting</strong><small>Room 110</small></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="legend">
+          <span><i class="l-class"></i>Lecture</span>
+          <span><i class="l-lab"></i>Laboratory</span>
+          <span><i class="l-break"></i>Lunch break</span>
+        </div>
+      </section>
+
+      <!-- ============ ATTENDANCE PAGE ============ -->
+      <section class="page" id="attendance">
+        <div class="page-head">
+          <p class="eyebrow">Page 04</p>
+          <h2>Attendance</h2>
+          <p>Subject-wise attendance for Semester 1, updated up to 30 November 2026.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Subject</th>
+                <th class="num">Held</th>
+                <th class="num">Attended</th>
+                <th class="num">Percent</th>
+                <th>Progress</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>CS501</td><td>Machine Learning</td>
+                <td class="num">42</td><td class="num">39</td><td class="num">93%</td>
+                <td><div class="bar"><span class="w-93"></span></div></td>
+                <td><span class="badge good">Good</span></td>
+              </tr>
+              <tr>
+                <td>CS502</td><td>Compiler Design</td>
+                <td class="num">40</td><td class="num">34</td><td class="num">85%</td>
+                <td><div class="bar"><span class="w-85"></span></div></td>
+                <td><span class="badge good">Good</span></td>
+              </tr>
+              <tr>
+                <td>CS503</td><td>Software Engineering</td>
+                <td class="num">38</td><td class="num">31</td><td class="num">82%</td>
+                <td><div class="bar"><span class="w-82 mid"></span></div></td>
+                <td><span class="badge warn">Average</span></td>
+              </tr>
+              <tr>
+                <td>CS504</td><td>Web Technologies</td>
+                <td class="num">36</td><td class="num">33</td><td class="num">92%</td>
+                <td><div class="bar"><span class="w-92"></span></div></td>
+                <td><span class="badge good">Good</span></td>
+              </tr>
+              <tr>
+                <td>CS505</td><td>Cloud Computing</td>
+                <td class="num">34</td><td class="num">25</td><td class="num">74%</td>
+                <td><div class="bar"><span class="w-74 low"></span></div></td>
+                <td><span class="badge low">Shortage</span></td>
+              </tr>
+              <tr>
+                <td>CS506</td><td>Machine Learning Lab</td>
+                <td class="num">20</td><td class="num">19</td><td class="num">95%</td>
+                <td><div class="bar"><span class="w-95"></span></div></td>
+                <td><span class="badge good">Good</span></td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Overall</td>
+                <td class="num">210</td><td class="num">181</td><td class="num">86%</td>
+                <td colspan="2">Eligible for examinations</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <p class="note-box">
+          <strong>Note:</strong> A minimum of 75% attendance is required in every subject.
+          Cloud Computing is at 74% &mdash; attend the next 2 classes to cross the limit.
+        </p>
+      </section>
+
+      <!-- ============ RESULTS PAGE ============ -->
+      <section class="page" id="results">
+        <div class="page-head">
+          <p class="eyebrow">Page 05</p>
+          <h2>Examination Results</h2>
+          <p>Semester 4 end-term examination, held in May 2026.</p>
+        </div>
+
+        <div class="result-summary">
+          <div class="stat"><p class="label">Total Marks</p><p class="value">487 / 600</p><p class="note">81.17 percent</p></div>
+          <div class="stat"><p class="label">SGPA</p><p class="value">8.25</p><p class="note">Out of 10, 20 credits</p></div>
+          <div class="stat"><p class="label">Result</p><p class="value">Pass</p><p class="note">First Class with Distinction</p></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Subject</th>
+                <th class="num">Credits</th>
+                <th class="num">Internal (40)</th>
+                <th class="num">External (60)</th>
+                <th class="num">Total (100)</th>
+                <th>Grade</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>CS401</td><td>Design &amp; Analysis of Algorithms</td><td class="num">4</td><td class="num">36</td><td class="num">52</td><td class="num">88</td><td><span class="badge good">A+</span></td></tr>
+              <tr><td>CS402</td><td>Operating Systems</td><td class="num">4</td><td class="num">33</td><td class="num">48</td><td class="num">81</td><td><span class="badge good">A</span></td></tr>
+              <tr><td>CS403</td><td>Database Management Systems</td><td class="num">4</td><td class="num">38</td><td class="num">54</td><td class="num">92</td><td><span class="badge good">O</span></td></tr>
+              <tr><td>CS404</td><td>Computer Networks</td><td class="num">3</td><td class="num">30</td><td class="num">44</td><td class="num">74</td><td><span class="badge info">B+</span></td></tr>
+              <tr><td>MA401</td><td>Probability &amp; Statistics</td><td class="num">3</td><td class="num">28</td><td class="num">39</td><td class="num">67</td><td><span class="badge warn">B</span></td></tr>
+              <tr><td>HS401</td><td>Professional Communication</td><td class="num">2</td><td class="num">35</td><td class="num">50</td><td class="num">85</td><td><span class="badge good">A+</span></td></tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Total</td>
+                <td class="num">20</td><td class="num">200</td><td class="num">287</td><td class="num">487</td>
+                <td>SGPA 8.25</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <ul class="grade-scale">
+          <li><strong>O</strong> 90 &ndash; 100</li>
+          <li><strong>A+</strong> 85 &ndash; 89</li>
+          <li><strong>A</strong> 80 &ndash; 84</li>
+          <li><strong>B+</strong> 70 &ndash; 79</li>
+          <li><strong>B</strong> 60 &ndash; 69</li>
+          <li><strong>C</strong> 50 &ndash; 59</li>
+          <li><strong>F</strong> Below 50</li>
+        </ul>
+      </section>
+
+      <!-- ============ ANNOUNCEMENTS PAGE ============ -->
+      <section class="page" id="announcements">
+        <div class="page-head">
+          <p class="eyebrow">Page 06</p>
+          <h2>Announcements</h2>
+          <p>Academic notifications from the college and the department.</p>
+        </div>
+
+        <div class="card">
+          <div class="notice-list full">
+            <article class="notice">
+              <div class="date"><b>01</b>Dec</div>
+              <div><h4>End-semester exam timetable released <span class="badge low">Important</span></h4><p>Semester 5 theory examinations begin on 14 December 2026. Download the hall ticket from the examination cell.</p></div>
+            </article>
+            <article class="notice">
+              <div class="date"><b>28</b>Nov</div>
+              <div><h4>Machine Learning mini-project submission</h4><p>Submit the project report and code to Dr. Kavita Rao on or before 5 December 2026.</p></div>
+            </article>
+            <article class="notice">
+              <div class="date"><b>25</b>Nov</div>
+              <div><h4>Library hours extended <span class="badge info">Library</span></h4><p>The central library will stay open until 10:00 PM during the examination period.</p></div>
+            </article>
+            <article class="notice">
+              <div class="date"><b>20</b>Nov</div>
+              <div><h4>Campus placement training</h4><p>Aptitude and interview training for 3rd year students starts on 4 January 2027. Register at the placement office.</p></div>
+            </article>
+            <article class="notice">
+              <div class="date"><b>15</b>Nov</div>
+              <div><h4>Scholarship applications open</h4><p>Merit scholarship forms for 2026&ndash;27 are available at the accounts section until 10 December 2026.</p></div>
+            </article>
+            <article class="notice">
+              <div class="date"><b>10</b>Nov</div>
+              <div><h4>Technical fest &ldquo;Innovate 2026&rdquo; <span class="badge good">Event</span></h4><p>Registrations for the coding contest and project expo close on 18 December 2026.</p></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ DASHBOARD (HOME) PAGE ============ -->
+      <section class="page" id="dashboard">
+        <div class="welcome">
+          <div>
+            <h2>Welcome back, Thanuj</h2>
+            <p>Here is a quick look at your academic information for Semester 5.</p>
+          </div>
+          <div class="next">
+            Next class
+            <strong>Machine Learning &middot; 9:00 AM</strong>
+            Room 301, Dr. Krishna
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><p class="label">Attendance</p><p class="value">86%</p><p class="note">181 of 210 classes</p></div>
+          <div class="stat"><p class="label">Last SGPA</p><p class="value">8.25</p><p class="note">Semester 4</p></div>
+          <div class="stat"><p class="label">Subjects</p><p class="value">6</p><p class="note">5 theory, 1 lab</p></div>
+          <div class="stat"><p class="label">Credits Earned</p><p class="value">84</p><p class="note">Of 160 total</p></div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card">
+            <h3>Student Information</h3>
+            <ul class="info-list">
+              <li><span>Name</span><strong>Thanuj</strong></li>
+              <li><span>Roll No.</span><strong>26000175</strong></li>
+              <li><span>Department</span><strong>Computer Science &amp; Engg.</strong></li>
+              <li><span>Year</span><strong>1st Year</strong></li>
+              <li><span>Semester</span><strong>1</strong></li>
+              <li><span>Section</span><strong>CSE &ndash; B</strong></li>
+              <li><span>Advisor</span><strong>Dr. Krishna</strong></li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>Latest Announcements</h3>
+            <div class="notice-list">
+              <article class="notice">
+                <div class="date"><b>01</b>Dec</div>
+                <div><h4>End-semester exam timetable released <span class="badge low">Important</span></h4><p>Semester 5 theory examinations begin on 14 December 2026.</p></div>
+              </article>
+              <article class="notice">
+                <div class="date"><b>28</b>Nov</div>
+                <div><h4>Machine Learning mini-project submission</h4><p>Submit the report and code on or before 5 December 2026.</p></div>
+              </article>
+              <article class="notice">
+                <div class="date"><b>25</b>Nov</div>
+                <div><h4>Library hours extended <span class="badge info">Library</span></h4><p>Open until 10:00 PM during the examination period.</p></div>
+              </article>
+              <article class="notice">
+                <div class="date"><b>20</b>Nov</div>
+                <div><h4>Campus placement training</h4><p>Training for 3rd year students starts on 4 January 2027.</p></div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="footer">
+      <div class="footer-grid">
+        <div>
+          <h4>NRI Institute of Technology</h4>
+          
+    
+        <div>
+          <h4>Contact</h4>
+          <p>Phone: +91 80 4000 1234</p>
+          <p>Email: office@nriit.edu</p>
+        </div>
+        <div>
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="#dashboard">Dashboard</a></li>
+            <li><a href="#timetable">Timetable</a></li>
+            <li><a href="#results">Results</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="copy">&copy; 2026 Northfield Institute of Technology. Student Information Portal &mdash; for academic use only.</p>
+    </footer>
+
+  </div>
+
+</body>
+</html>
